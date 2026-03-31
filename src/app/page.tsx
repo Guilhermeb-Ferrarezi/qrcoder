@@ -2,16 +2,16 @@ import { QrStudio } from "@/components/qr-studio";
 
 const features = [
   {
-    title: "Link curto inteligente",
-    description: "O QR aponta para /q/slug e redireciona para o destino final sem expor URL gigante.",
+    title: "Abra qualquer link",
+    description: "Cole um site, pagina ou contato e gere um QR pronto para compartilhar.",
   },
   {
-    title: "Imagem original direto",
-    description: "Envie uma foto para o bucket e faca o QR abrir o arquivo original sem tela intermediaria.",
+    title: "Compartilhe fotos",
+    description: "Envie uma imagem e deixe o QR abrir o arquivo original de forma imediata.",
   },
   {
-    title: "Infra pronta para deploy",
-    description: "Metadata no Supabase, arquivos no R2 e a mesma rota curta funcionando na Vercel.",
+    title: "Baixe em PNG",
+    description: "Depois de criar, o codigo fica pronto para baixar e usar em materiais impressos ou digitais.",
   },
 ];
 
@@ -26,23 +26,23 @@ const useCases = [
 
 const metrics = [
   {
-    value: "2 formatos",
-    label: "link ou imagem",
+    value: "2 tipos",
+    label: "link ou foto",
   },
   {
-    value: "/q/slug",
-    label: "rota curta propria",
+    value: "Pronto rapido",
+    label: "sem passos complicados",
   },
   {
-    value: "R2 + DB",
-    label: "persistencia pronta",
+    value: "PNG final",
+    label: "para baixar e usar",
   },
 ];
 
 const notes = [
-  "Slug curto",
-  "Imagem original",
-  "Pronto para deploy",
+  "Rapido",
+  "Ficou pronto",
+  "Facil de usar",
 ];
 
 export default function Home() {
@@ -70,23 +70,28 @@ export default function Home() {
           </div>
         </header>
 
-        <section className="grid flex-1 items-start gap-10 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:gap-12">
-          <div className="space-y-8 pt-4">
+        <section className="flex flex-1 flex-col items-center gap-8 pb-8 pt-2 text-center">
+          <div className="w-full max-w-5xl">
+            <QrStudio />
+          </div>
+
+          <div className="w-full max-w-4xl space-y-6">
             <div className="space-y-5">
               <span className="inline-flex rounded-full border border-amber-300/16 bg-amber-300/10 px-4 py-2 text-sm font-medium text-amber-100 shadow-[0_12px_30px_rgba(249,115,22,0.14)]">
-                Do link ou da foto para o mundo fisico
+                QR simples para divulgar
               </span>
-              <h1 className="max-w-3xl text-5xl font-semibold leading-[0.95] tracking-[-0.08em] text-balance text-slate-50 sm:text-6xl lg:text-7xl">
-                Crie QR para links e imagens com uma rota curta propria.
+              <h1 className="mx-auto max-w-3xl text-5xl font-semibold leading-[0.95] tracking-[-0.08em] text-balance text-slate-50 sm:text-6xl lg:text-7xl">
+                Crie QR Codes para links e fotos em segundos.
               </h1>
-              <p className="max-w-2xl text-lg leading-8 text-slate-300 sm:text-xl">
-                Agora o fluxo nao para no QR bruto. O app salva o destino no
-                backend, publica um slug curto e decide se vai redirecionar um
-                site ou abrir a imagem original direto.
+              <p className="mx-auto max-w-2xl text-lg leading-8 text-slate-300 sm:text-xl">
+                Cole um link ou envie uma imagem e receba um QR pronto para
+                compartilhar, imprimir ou usar nas suas divulgacoes.
               </p>
             </div>
+          </div>
 
-            <div className="flex flex-wrap gap-3">
+          <div className="w-full max-w-5xl space-y-8 pt-4">
+            <div className="flex flex-wrap justify-center gap-3">
               {useCases.map((item) => (
                 <span
                   key={item}
@@ -97,7 +102,7 @@ export default function Home() {
               ))}
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 text-left sm:grid-cols-3">
               {features.map((item) => (
                 <article
                   key={item.title}
@@ -115,13 +120,13 @@ export default function Home() {
 
             <div className="rounded-[34px] border border-white/10 bg-[linear-gradient(135deg,_rgba(2,6,23,0.94)_0%,_rgba(15,23,42,0.84)_100%)] p-6 text-stone-50 shadow-[0_34px_100px_rgba(2,6,23,0.34)]">
               <div className="space-y-6">
-                <div className="max-w-lg">
+                <div className="mx-auto max-w-2xl">
                   <p className="text-xs uppercase tracking-[0.28em] text-orange-200/70">
-                    Novo direcionamento visual
+                    Tudo em um so lugar
                   </p>
                   <p className="mt-3 text-2xl font-semibold tracking-[-0.05em] text-balance">
-                    O gerador agora cria uma rota curta propria para abrir
-                    sites, fotos e materiais impressos direto no destino final.
+                    Escolha o destino, gere o QR e baixe o arquivo final sem
+                    enrolacao.
                   </p>
                 </div>
 
@@ -143,8 +148,6 @@ export default function Home() {
               </div>
             </div>
           </div>
-
-          <QrStudio />
         </section>
       </div>
     </main>

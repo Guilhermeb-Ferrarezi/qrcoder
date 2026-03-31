@@ -5,20 +5,20 @@ import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "r
 import QRCode from "qrcode";
 import { normalizeHttpUrl } from "@/lib/url";
 
-const EXAMPLE_LINK = "https://www.seusite.com/oferta?origem=qr";
+const EXAMPLE_LINK = "";
 
 const linkPresets = [
   {
     label: "Site",
-    value: "https://www.seusite.com",
+    value: "",
   },
   {
     label: "WhatsApp",
-    value: "https://wa.me/5511999999999",
+    value: "https://wa.me/SEUNUMERO?text=SEUTEXTO",
   },
   {
     label: "Menu",
-    value: "https://cardapio.exemplo.com/hoje",
+    value: "",
   },
 ] as const;
 
@@ -78,7 +78,6 @@ function getStatusTone({
 export function QrStudio() {
   const [mode, setMode] = useState<StudioMode>("link");
   const [title, setTitle] = useState("");
-  const [customSlug, setCustomSlug] = useState("");
   const [linkValue, setLinkValue] = useState(EXAMPLE_LINK);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [localImagePreview, setLocalImagePreview] = useState("");
@@ -86,9 +85,9 @@ export function QrStudio() {
   const [generatedDataUrl, setGeneratedDataUrl] = useState("");
   const [formError, setFormError] = useState("");
   const [statusMessage, setStatusMessage] = useState(
-    "Cole um link ou envie uma imagem para gerar a rota curta.",
+    "Cole um link ou envie uma imagem para gerar seu QR.",
   );
-  const [copyLabel, setCopyLabel] = useState("Copiar rota");
+  const [copyLabel, setCopyLabel] = useState("Copiar link");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const copyTimeoutRef = useRef<number | null>(null);
 
@@ -176,7 +175,7 @@ export function QrStudio() {
   }, [imageFile]);
 
   useEffect(() => {
-    setCopyLabel("Copiar rota");
+    setCopyLabel("Copiar link");
   }, [shortUrl]);
 
   function resetResult(nextStatusMessage?: string) {
@@ -197,8 +196,8 @@ export function QrStudio() {
     setMode(nextMode);
     resetResult(
       nextMode === "link"
-        ? "Cole um link para criar um redirecionador curto."
-        : "Envie uma imagem para abrir o arquivo original direto.",
+        ? "Cole um link para gerar um QR que abre o destino final."
+        : "Envie uma imagem para gerar um QR que abre a foto direto.",
     );
   }
 
@@ -209,12 +208,7 @@ export function QrStudio() {
 
   function handleTitleChange(nextValue: string) {
     setTitle(nextValue);
-    resetResult("Titulo atualizado. Gere uma nova rota para publicar.");
-  }
-
-  function handleSlugChange(nextValue: string) {
-    setCustomSlug(nextValue);
-    resetResult("Slug opcional atualizado.");
+    resetResult("Titulo atualizado. Gere um novo QR para publicar.");
   }
 
   function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
@@ -222,14 +216,14 @@ export function QrStudio() {
     setImageFile(nextFile);
     resetResult(
       nextFile
-        ? "Imagem pronta. Agora e so criar a rota curta."
+        ? "Imagem pronta. Agora e so gerar o QR."
         : "Selecione uma imagem para continuar.",
     );
   }
 
   function applyLinkPreset(nextValue: string) {
     setLinkValue(nextValue);
-    resetResult("Preset aplicado. Gere a rota curta para publicar.");
+    resetResult("Exemplo aplicado. Gere o QR quando quiser.");
   }
 
   async function handleCopy() {
@@ -246,7 +240,7 @@ export function QrStudio() {
       }
 
       copyTimeoutRef.current = window.setTimeout(() => {
-        setCopyLabel("Copiar rota");
+        setCopyLabel("Copiar link");
       }, 1800);
     } catch {
       setCopyLabel("Falhou");
@@ -256,7 +250,7 @@ export function QrStudio() {
       }
 
       copyTimeoutRef.current = window.setTimeout(() => {
-        setCopyLabel("Copiar rota");
+        setCopyLabel("Copiar link");
       }, 1800);
     }
   }
@@ -276,24 +270,18 @@ export function QrStudio() {
         formData.set("title", title.trim());
       }
 
-      if (customSlug.trim()) {
-        formData.set("slug", customSlug.trim());
-      }
-
       if (mode === "link") {
         if (linkValidation.errorMessage || !linkValidation.normalizedValue) {
           throw new Error(
             linkValidation.errorMessage ||
-              "Informe uma URL ou envie uma foto antes de criar a rota.",
+              "Informe uma URL ou envie uma foto antes de gerar o QR.",
           );
         }
 
         formData.set("targetUrl", linkValidation.normalizedValue);
       } else {
         if (!imageFile) {
-          throw new Error(
-            "Informe uma URL ou envie uma foto antes de criar a rota.",
-          );
+          throw new Error("Informe uma URL ou envie uma foto antes de gerar o QR.");
         }
 
         formData.set("imageFile", imageFile);
@@ -310,20 +298,20 @@ export function QrStudio() {
       };
 
       if (!response.ok || !payload.item) {
-        throw new Error(payload.error || "Nao foi possivel criar a rota curta.");
+        throw new Error(payload.error || "Nao foi possivel gerar o QR agora.");
       }
 
       setCreatedItem(payload.item);
       setStatusMessage(
         payload.item.kind === "link"
-          ? "Rota curta criada. O QR agora redireciona para o destino final."
-          : "Rota curta criada. O QR agora abre a imagem original direto.",
+          ? "QR pronto. Ao escanear, ele abre o destino final direto."
+          : "QR pronto. Ao escanear, ele abre a imagem original direto.",
       );
     } catch (error) {
       setFormError(
         error instanceof Error
           ? error.message
-          : "Nao foi possivel criar a rota curta agora.",
+          : "Nao foi possivel gerar o QR agora.",
       );
     } finally {
       setIsSubmitting(false);
@@ -336,44 +324,43 @@ export function QrStudio() {
     createdItem?.kind === "image"
       ? createdItem.originalFilename || "aguardando"
       : createdItem?.targetUrl || linkValidation.normalizedValue || "aguardando";
-  const currentShortPath = createdItem?.shortPath || "/q/slug";
+  const currentShortPath = createdItem?.shortPath || "/seu-link";
   const currentKindLabel =
     createdItem?.kind === "image"
-      ? "Imagem original"
+      ? "Foto"
       : createdItem?.kind === "link"
-        ? "Redirecionador"
+        ? "Link"
         : mode === "image"
-          ? "Imagem original"
-          : "Redirecionador";
+          ? "Foto"
+          : "Link";
 
   return (
     <section className="relative overflow-hidden rounded-[38px] border border-white/10 bg-[linear-gradient(180deg,_rgba(2,6,23,0.96)_0%,_rgba(8,15,31,0.98)_100%)] p-5 text-white shadow-[0_36px_120px_rgba(2,6,23,0.42)] sm:p-6">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(251,146,60,0.18),_transparent_26%),radial-gradient(circle_at_bottom_left,_rgba(45,212,191,0.15),_transparent_24%),linear-gradient(180deg,_rgba(255,255,255,0.05)_0%,_rgba(255,255,255,0)_100%)]" />
 
       <div className="relative space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="max-w-xl">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <div className="max-w-2xl">
             <span className="inline-flex rounded-full border border-white/12 bg-white/[0.06] px-4 py-2 text-xs uppercase tracking-[0.26em] text-orange-100/80">
-              Studio de rotas curtas
+              Gerador de QR
             </span>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-0.06em] text-balance text-stone-50 sm:text-[2rem]">
-              Gere QR para link ou imagem usando /q/[slug].
+              Transforme um link ou uma foto em um QR pronto para compartilhar.
             </h2>
             <p className="mt-3 text-sm leading-7 text-slate-300">
-              O destino final fica salvo no backend. Link redireciona, imagem
-              abre o arquivo original direto, e o QR sempre aponta para uma
-              rota curta do seu app.
+              Escolha o tipo, preencha o destino e baixe o PNG final em poucos
+              cliques.
             </p>
           </div>
 
           <div className="inline-flex rounded-full border border-white/12 bg-white/[0.05] px-4 py-2 text-sm text-stone-200">
             {formError
-              ? "Revisar configuracao"
+              ? "Revisar dados"
               : isSubmitting
-                ? "Criando rota..."
+                ? "Gerando QR..."
                 : createdItem
-                  ? "Rota pronta"
-                  : "Aguardando envio"}
+                  ? "QR pronto"
+                  : "Pronto para criar"}
           </div>
         </div>
 
@@ -385,7 +372,7 @@ export function QrStudio() {
                   Preview
                 </p>
                 <p className="mt-1 text-lg font-semibold tracking-[-0.04em] text-stone-50">
-                  QR apontando para a rota curta
+                  Veja como seu QR vai ficar
                 </p>
               </div>
               <span
@@ -401,7 +388,7 @@ export function QrStudio() {
 
                 {canShare ? (
                   <Image
-                    alt="QR Code gerado a partir da rota curta criada"
+                    alt="QR Code gerado a partir do link criado"
                     className="relative w-full max-w-[290px] rounded-[30px] bg-white p-5 shadow-[0_24px_50px_rgba(15,23,42,0.16)]"
                     height={340}
                     src={generatedDataUrl}
@@ -417,8 +404,8 @@ export function QrStudio() {
                       }}
                     />
                     <p className="text-sm leading-6 text-slate-500">
-                      A imagem ja esta selecionada. Quando salvar, o QR vai
-                      abrir o arquivo original dela direto.
+                      A imagem ja esta selecionada. Quando gerar, o QR vai abrir
+                      essa foto direto.
                     </p>
                   </div>
                 ) : (
@@ -436,8 +423,8 @@ export function QrStudio() {
                       ))}
                     </div>
                     <p className="max-w-[240px] text-sm leading-6 text-slate-500">
-                      Crie a rota curta para renderizar o QR final e baixar o
-                      PNG pronto para uso.
+                      Gere o QR para visualizar o resultado final e baixar o PNG
+                      pronto para uso.
                     </p>
                   </div>
                 )}
@@ -446,7 +433,7 @@ export function QrStudio() {
               <div className="mt-5 grid gap-3 sm:grid-cols-3">
                 <div className="rounded-[22px] border border-white/8 bg-white/[0.04] px-4 py-4">
                   <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
-                    Rota
+                    Link do QR
                   </p>
                   <p className="mt-2 break-all font-mono text-sm text-stone-50">
                     {currentShortPath}
@@ -454,7 +441,7 @@ export function QrStudio() {
                 </div>
                 <div className="rounded-[22px] border border-white/8 bg-white/[0.04] px-4 py-4">
                   <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
-                    Modo
+                    Tipo
                   </p>
                   <p className="mt-2 font-medium text-stone-50">
                     {currentKindLabel}
@@ -492,13 +479,13 @@ export function QrStudio() {
                   onClick={() => handleModeChange(option)}
                   type="button"
                 >
-                  {option === "link" ? "Link curto" : "Imagem original"}
+                  {option === "link" ? "Link" : "Foto"}
                 </button>
               );
             })}
           </div>
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div className="mt-5">
             <div className="space-y-3">
               <label
                 className="block text-sm font-medium text-stone-100"
@@ -519,33 +506,6 @@ export function QrStudio() {
                   />
                 </div>
               </div>
-            </div>
-
-            <div className="space-y-3">
-              <label
-                className="block text-sm font-medium text-stone-100"
-                htmlFor="slug-input"
-              >
-                Slug opcional
-              </label>
-              <div className="rounded-[26px] border border-white/10 bg-slate-950/75 p-2">
-                <div className="flex items-center gap-3 rounded-[20px] bg-white/[0.04] px-4 py-4">
-                  <span className="text-sm text-slate-400">/q/</span>
-                  <input
-                    className="w-full bg-transparent text-base text-stone-50 outline-none placeholder:text-slate-400"
-                    id="slug-input"
-                    onChange={(event) => handleSlugChange(event.target.value)}
-                    placeholder="promo-marco"
-                    spellCheck={false}
-                    type="text"
-                    value={customSlug}
-                  />
-                </div>
-              </div>
-              <p className="text-sm leading-6 text-slate-300">
-                Use letras, numeros e hifen. Se deixar vazio, o slug sai
-                automatico.
-              </p>
             </div>
           </div>
 
@@ -573,7 +533,7 @@ export function QrStudio() {
                   </div>
                 </div>
                 <p className="text-sm leading-6 text-slate-300">
-                  O QR vai abrir sua rota curta e redirecionar para{" "}
+                  Ao escanear, o QR vai abrir{" "}
                   <span className="font-mono text-stone-100">
                     {linkValidation.normalizedValue || "o destino final"}
                   </span>
@@ -610,8 +570,8 @@ export function QrStudio() {
                   Clique para escolher uma imagem
                 </span>
                 <span className="text-sm leading-6 text-slate-300">
-                  PNG, JPG, WEBP, GIF ou AVIF. Maximo de 8 MB. O arquivo vai
-                  para o bucket e a rota curta abre o original direto.
+                  PNG, JPG, WEBP, GIF ou AVIF. Maximo de 8 MB. Ao escanear, o
+                  QR abre a foto original direto.
                 </span>
                 <span className="font-mono text-sm text-amber-100">
                   {imageFile ? imageFile.name : "Nenhum arquivo selecionado"}
@@ -634,10 +594,10 @@ export function QrStudio() {
               type="submit"
             >
               {isSubmitting
-                ? "Criando..."
+                ? "Gerando..."
                 : mode === "link"
-                  ? "Criar rota do link"
-                  : "Criar rota da imagem"}
+                  ? "Gerar QR do link"
+                  : "Gerar QR da foto"}
             </button>
 
             {canShare ? (
@@ -676,7 +636,7 @@ export function QrStudio() {
                 rel="noreferrer"
                 target="_blank"
               >
-                Abrir rota curta
+                Abrir destino
               </a>
             </div>
           ) : null}
@@ -694,10 +654,10 @@ export function QrStudio() {
 
           <div className="mt-4 rounded-[24px] bg-slate-900/80 px-4 py-4">
             <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
-              URL curta final
+              Link gerado
             </p>
             <p className="mt-2 break-all font-mono text-sm text-stone-100">
-              {shortUrl || "Aguardando criacao da rota /q/slug"}
+              {shortUrl || "O link do QR aparece aqui depois da geracao"}
             </p>
           </div>
         </form>

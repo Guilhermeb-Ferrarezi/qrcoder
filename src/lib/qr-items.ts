@@ -42,7 +42,7 @@ function sanitizeSlug(rawValue: string) {
     .replace(/^-|-$/g, "");
 
   if (normalizedValue.length < 4 || normalizedValue.length > 48) {
-    throw new Error("Use um slug entre 4 e 48 caracteres.");
+    throw new Error("Use um identificador entre 4 e 48 caracteres.");
   }
 
   return normalizedValue;
@@ -114,7 +114,7 @@ async function insertDestinationRecord(
     } catch (error) {
       if (isSlugConflict(error as { code?: string } | null)) {
         if (requestedSlug) {
-          throw new Error("Esse slug ja esta em uso.");
+          throw new Error("Esse link personalizado ja esta em uso.");
         }
 
         continue;
@@ -128,7 +128,7 @@ async function insertDestinationRecord(
     }
   }
 
-  throw new Error("Nao foi possivel gerar um slug unico agora.");
+  throw new Error("Nao foi possivel gerar um link unico agora.");
 }
 
 export async function createLinkDestination({
@@ -231,7 +231,7 @@ export async function getQrDestinationBySlug(slug: string) {
     throw new Error(
       error instanceof Error
         ? error.message
-        : "Nao foi possivel buscar a rota curta.",
+        : "Nao foi possivel buscar esse link.",
     );
   }
 }
